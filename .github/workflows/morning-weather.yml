@@ -1,0 +1,33 @@
+name: 🌤️ 아침 날씨 알림 (카카오톡)
+
+on:
+  # 매일 오전 6시 KST = 21:00 UTC (전날)
+  schedule:
+    - cron: "0 21 * * *"
+
+  # GitHub Actions 탭에서 수동 실행 가능
+  workflow_dispatch:
+
+jobs:
+  send-weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 📥 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: 🐍 Python 3.11 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 📦 의존성 설치
+        run: pip install requests
+
+      - name: 🌤️ 날씨 알림 전송
+        env:
+          KMA_API_KEY:         ${{ secrets.KMA_API_KEY }}
+          KAKAO_REST_API_KEY:  ${{ secrets.KAKAO_REST_API_KEY }}
+          KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
+        run: python weather_kakao.py
